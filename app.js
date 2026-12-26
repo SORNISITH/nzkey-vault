@@ -94,7 +94,7 @@ async function checkSite() {
   if (!release) return mark("bad", "Not verified", "This website could not be verified", "Its signature is not valid. Do not connect your key.");
   fillInfo("siteInfo", [
     ["Official address", release.url],
-    ["This address", here],
+    ...(release.url === here ? [] : [["This address", here]]),
     ["Released", release.date],
     ["Signing key (SHA-256)", toHex(await sha256(base64ToBytes(signed.key))).match(/.{8}/g).join(" ")],
   ]);

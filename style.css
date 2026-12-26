@@ -98,7 +98,9 @@ header p{order:2;font-size:14px;margin-left:auto;text-align:right}h1,#badge,#sou
 #files{margin:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr));gap:0 16px}
 #files li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px;padding:9px 0;border-top:1px solid var(--line)}
 #files a{color:var(--accent);font-weight:600}#files span{color:var(--muted);font-size:14px}
-#about{margin-top:14px;display:grid;gap:6px;border-top:4px solid var(--muted)}
+#about{margin-top:14px;padding:8px 13px;display:grid;gap:2px;border-top:4px solid var(--muted)}
 #about.ok{border-top-color:var(--green)}#about.bad{border-top-color:var(--red)}#about.test{border-top-color:#8a5300}
-#about h2{font-size:20px}#about dl div{justify-content:start}#about dt{width:170px}#about dd{text-align:left;font-weight:600}
-@media(max-width:760px){header p{margin:0;order:4;text-align:left}#about,#source{padding:9px}#about dl div{display:block}}
+#about h2{font-size:16px}#about p,#about dl{font-size:14px}
+#about dl{display:flex;flex-wrap:wrap;gap:2px 20px}#about dl:empty{display:none}
+#about dl div{justify-content:start}#about dd{text-align:left;font-weight:600}
+@media(max-width:760px){header p{margin:0;order:4;text-align:left}#about,#source{padding:9px}}
