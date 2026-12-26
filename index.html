@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- connect-src 'none': the browser itself blocks this page from sending anything -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <title>NzKey Vault</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" class="defs">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1"><stop stop-color="#3a6072"/><stop offset=".35" stop-color="#1c3a48"/><stop offset="1" stop-color="#0c1d26"/></linearGradient>
+    <linearGradient id="metal" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#cfd9de"/><stop offset="1" stop-color="#a3b2bb"/></linearGradient>
+  </defs>
+  <symbol id="keyArt" viewBox="0 0 260 90">
+    <rect x="2" y="22" width="62" height="46" fill="url(#metal)" stroke="#8a9ba6" stroke-width="2"/>
+    <rect x="16" y="33" width="13" height="8" fill="#8a9ba6"/><rect x="16" y="49" width="13" height="8" fill="#8a9ba6"/>
+    <rect x="62" y="7" width="194" height="76" rx="4" fill="url(#body)"/><path d="M66 9h186" stroke="#7fa3b3" stroke-width="2"/>
+    <circle cx="150" cy="45" r="22" fill="none" stroke="#5cc9e4" stroke-width="3"/>
+    <circle cx="150" cy="45" r="14" fill="#28505f"/>
+    <circle cx="230" cy="45" r="8" fill="#fff"/>
+  </symbol>
+</svg>
+<header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking...</a><p>Your data stays on this computer. No account, no cloud storage.</p><a id="sourceLink" href="#source"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
+<main>
+  <p class="msg bad" id="noUsb" hidden>This browser cannot talk to USB keys. Open this page in Chrome or Edge.</p>
+  <noscript><p class="msg bad">This page needs JavaScript.</p></noscript>
+  <p class="msg" id="message" role="status" hidden></p>
+
+  <section id="welcome">
+    <svg class="art" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
+    <h2>Connect your security key</h2>
+    <p>View your passkeys, create an encrypted backup, or move them to a new key.</p>
+    <button id="connect" class="primary">Connect key</button>
+  </section>
+
+  <div id="app" hidden>
+    <aside>
+      <svg class="art" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
+      <h2 id="keyName"></h2>
+      <dl id="keyInfo"></dl>
+      <button id="lock">Lock</button>
+    </aside>
+
+    <div id="content">
+      <nav id="nav" aria-label="Sections">
+        <button data-page="listPage">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16 16l2.5-2.5M18.5 18.5 21 16"/></svg>
+          <strong>Passkeys</strong><span>View the accounts on this key</span>
+        </button>
+        <button data-page="backupForm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg>
+          <strong>Back up</strong><span>Save an encrypted copy</span>
+        </button>
+        <button data-page="restoreForm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg>
+          <strong>Restore</strong><span>Add passkeys from a backup</span>
+        </button>
+      </nav>
+      <form id="pinForm">
+        <h2>Enter your PIN</h2>
+        <p>Your PIN unlocks the passkeys on this key.</p>
+        <label>PIN<input id="pin" type="password" autocomplete="off" /></label>
+        <button class="primary">Unlock</button>
+        <p class="note site"><strong>Warning: This is a copy site.</strong> Do not enter the PIN of a key that you use.</p>
+      </form>
+      <form id="newPinForm">
+        <h2>Create a PIN</h2>
+        <p>This key has no PIN. Create one to protect your passkeys.</p>
+        <label>New PIN (4 to 63 characters)<input id="newPin" type="password" autocomplete="off" /></label>
+        <label>Confirm PIN<input id="newPin2" type="password" autocomplete="off" /></label>
+        <button class="primary">Create PIN</button>
+        <p class="note site"><strong>Warning: This is a copy site.</strong> Do not enter the PIN of a key that you use.</p>
+      </form>
+
+      <section id="listPage">
+        <h2>Your passkeys</h2>
+        <p id="count"></p>
+        <ul id="list"></ul>
+        <p id="listEmpty">No passkeys on this key. Create one on a website, or restore a backup.</p>
+      </section>
+
+      <form id="backupForm">
+        <h2>Create a backup</h2>
+        <p>Save all listed passkeys to one encrypted file on this computer.</p>
+        <label>Backup password (at least 12 characters)<input id="filePass" type="password" autocomplete="off" /></label>
+        <label>Confirm password<input id="filePass2" type="password" autocomplete="off" /></label>
+        <button class="primary">Create backup</button>
+        <p class="note"><strong>Keep this password safe.</strong> It cannot be recovered. Anyone with the file and the password can use your passkeys.</p>
+        <p class="note"><strong>Not included:</strong> your PIN, 6-digit codes, and security-key logins that are not in the list. Data that a website encrypted with a passkey may not open with the new key.</p>
+      </form>
+
+      <form id="restoreForm">
+        <h2>Restore a backup</h2>
+        <p>Add passkeys from a backup file. Passkeys already on this key are kept.</p>
+        <label>Backup file (choose or drop it here)<input id="file" type="file" accept=".json" /></label>
+        <label>Backup password<input id="restorePass" type="password" autocomplete="off" /></label>
+        <button class="primary">Restore passkeys</button>
+        <p class="note"><strong>Before you erase the old key,</strong> sign in once with this one.</p>
+      </form>
+    </div>
+  </div>
+  <section id="source">
+    <h2>Source code of this website</h2>
+    <p>This is the complete code that runs on this page. It is not compressed or hidden, so anyone can read and check it. The firmware of the key is not part of it.</p>
+    <ul id="files">
+      <li><a href="app.js" target="_blank" rel="noopener">app.js</a><span>The page: buttons, messages and the check of this website</span></li>
+      <li><a href="vault.js" target="_blank" rel="noopener">vault.js</a><span>Backup, restore and the encryption of the backup file</span></li>
+      <li><a href="usb.js" target="_blank" rel="noopener">usb.js</a><span>The USB connection to your key</span></li>
+      <li><a href="ctap.js" target="_blank" rel="noopener">ctap.js</a><span>The commands sent to your key, and the PIN</span></li>
+      <li><a href="crypto.js" target="_blank" rel="noopener">crypto.js</a><span>Encryption helpers</span></li>
+      <li><a href="cbor.js" target="_blank" rel="noopener">cbor.js</a><span>Reads and writes the data format of the key</span></li>
+      <li><a href="smartcard.js" target="_blank" rel="noopener">smartcard.js</a><span>Detects the board type</span></li>
+      <li><a href="style.css" target="_blank" rel="noopener">style.css</a><span>Colors and layout</span></li>
+    </ul>
+    <a id="repo" class="button" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>View on GitHub</a>
+    <p class="note"><strong>Privacy you can check:</strong> the first lines of the page tell the browser to block every connection (<code>connect-src 'none'</code>). Right-click the page and choose View page source to see it. License: <a href="LICENSE" target="_blank" rel="noopener">GNU AGPL v3</a>.</p>
+  </section>
+
+  <section id="about">
+    <h2 id="siteTitle"></h2>
+    <p id="siteText"></p>
+    <dl id="siteInfo"></dl>
+    <p class="note" id="siteNote"><strong>Always check the address bar.</strong> A fake website can copy this page and this text, but not the address.</p>
+  </section>
+</main>
+
+<dialog id="approve" aria-labelledby="approveTitle">
+  <h2 id="approveTitle">Confirm with your key</h2>
+  <svg class="scene" viewBox="0 0 360 110" aria-hidden="true">
+    <g class="moving"><use href="#keyArt" x="36" y="10" width="260" height="90"/><circle class="press" cx="186" cy="55" r="22"/></g>
+    <rect x="0" y="0" width="84" height="110" fill="url(#metal)" stroke="#8a9ba6"/>
+  </svg>
+  <ol><li id="step1">Unplug the key.</li><li id="step2">Plug the same key in again. Do not touch the button yet.</li><li id="step3">Hold the button on the key for 10 seconds.</li><li id="step4">Wait. Do not unplug the key.</li></ol>
+  <p class="note">Continue only if you opened NzKey Vault yourself to create or restore a backup.</p>
+  <button id="cancel">Cancel</button>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
