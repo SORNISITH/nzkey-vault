@@ -9,10 +9,10 @@ h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:0}
 p{margin:0}
 header p,.note,#content>*>p,#welcome p{color:var(--muted)}
 main{max-width:1040px;margin:0 auto;padding:14px}
-.art{display:block;width:100%}
+.art{display:block;width:100%;height:auto}
 
 #welcome{display:grid;justify-items:center;gap:7px;text-align:center;padding:3.5vh 0}
-#welcome .art{width:min(340px,80vw);margin-bottom:11px}
+#welcome .art{width:220px;margin-bottom:11px}
 #welcome p{max-width:42ch;margin-bottom:5px}
 #welcome h2{font-size:34px}
 
@@ -58,7 +58,7 @@ ul{list-style:none;padding:0;margin:10px 0 0}
 
 dialog{color:var(--ink);background:#fff;border:1px solid var(--accent);padding:14px;width:min(460px,92vw)}
 dialog::backdrop{background:rgb(23 48 60/.5)}
-.scene{display:block;width:100%;margin:11px 0 4px}
+.scene{display:block;width:100%;height:auto;margin:11px 0 4px}
 .moving{transition:transform .5s}
 [data-step="2"] .moving{transform:translateX(62px)}
 .press{fill:none;stroke:#fff;stroke-width:5;opacity:0;transform-origin:186px 55px}
@@ -87,7 +87,7 @@ button:active:enabled{transform:translateY(1px)}
 #list li{background:linear-gradient(#fff,#f1f5f7);border:1px solid var(--line);border-left:4px solid var(--accent)}
 .msg{border-left:5px solid currentColor}
 
-#badge{order:1;align-self:center;font-size:14px;font-weight:700;padding:4px 12px;color:#fff;background:var(--muted)}
+#badge{order:1;align-self:center;font-size:14px;font-weight:700;padding:4px 12px;color:#fff;background:var(--muted);display:flex;align-items:center;gap:6px}
 #badge.ok{background:var(--green)}#badge.bad{background:var(--red)}#badge.test{background:#8a5300}
 header p{order:2;font-size:14px;margin-left:auto;text-align:right}h1,#badge,#sourceLink{flex:none}
 #sourceLink{order:3;align-self:center}
@@ -104,4 +104,12 @@ header p{order:2;font-size:14px;margin-left:auto;text-align:right}h1,#badge,#sou
 #about dl{display:flex;flex-wrap:wrap;gap:2px 20px}#about dl:empty{display:none}
 #about dl div{justify-content:start}#about dd{text-align:left;font-weight:600}
 @media(max-width:760px){header p{margin:0;order:4;text-align:left}#about,#source{padding:9px}}
-#badge::before{margin-right:6px}#badge.ok::before{content:"✓"}#badge.test::before{content:"⚠"}#badge.bad::before{content:"✕"}
+#about.ok h2{display:flex;align-items:center;gap:6px}
+#badge:not(:empty)::before,#about h2::before{width:20px;height:20px;flex:none;background:center/contain no-repeat}
+#badge.ok::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M12.00 2.40A3.32 3.32 0 0 1 17.64 4.23A3.32 3.32 0 0 1 21.13 9.03A3.32 3.32 0 0 1 21.13 14.97A3.32 3.32 0 0 1 17.64 19.77A3.32 3.32 0 0 1 12.00 21.60A3.32 3.32 0 0 1 6.36 19.77A3.32 3.32 0 0 1 2.87 14.97A3.32 3.32 0 0 1 2.87 9.03A3.32 3.32 0 0 1 6.36 4.23A3.32 3.32 0 0 1 12.00 2.40z'/%3E%3Cpath fill='none' stroke='%2311734b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M7.8 12.4l2.9 2.9 5.6-6'/%3E%3C/svg%3E")}
+#badge.test::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round' d='M12 3l10 18H2z'/%3E%3Cpath fill='none' stroke='%238a5300' stroke-width='2.4' stroke-linecap='round' d='M12 9.500v5M12 18v.1'/%3E%3C/svg%3E")}
+#badge.bad::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23fff'/%3E%3Cpath fill='none' stroke='%23b3261e' stroke-width='2.8' stroke-linecap='round' d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E")}
+#about.ok h2::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2311734b' d='M12.00 2.40A3.32 3.32 0 0 1 17.64 4.23A3.32 3.32 0 0 1 21.13 9.03A3.32 3.32 0 0 1 21.13 14.97A3.32 3.32 0 0 1 17.64 19.77A3.32 3.32 0 0 1 12.00 21.60A3.32 3.32 0 0 1 6.36 19.77A3.32 3.32 0 0 1 2.87 14.97A3.32 3.32 0 0 1 2.87 9.03A3.32 3.32 0 0 1 6.36 4.23A3.32 3.32 0 0 1 12.00 2.40z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M7.8 12.4l2.9 2.9 5.6-6'/%3E%3C/svg%3E")}
+/* Shown by app.js. If that fails, the page appears by itself. */
+.loading{visibility:hidden;animation:show 0s 6s forwards}
+@keyframes show{to{visibility:visible}}

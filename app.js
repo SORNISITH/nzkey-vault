@@ -321,6 +321,8 @@ $("approve").addEventListener("cancel", (e) => {
   if (!$("cancel").disabled) cancelled = true;
 });
 
+const ready = () => { $("main").className = ""; }; // before this the page is hidden, so nothing jumps while it loads
+
 if (!await checkSite()) {
   $("welcome").hidden = $("source").hidden = $("sourceLink").hidden = true;
   $("connect").disabled = true;
@@ -339,5 +341,12 @@ if (!await checkSite()) {
     show();
   });
   const [known] = await navigator.usb.getDevices();
-  if (known) await found(known);
+  if (known) {
+    $("welcome").hidden = true;
+    say("Connecting to your key...");
+    ready();
+    if (await openKey(known).then(() => true, (err) => say(err.message, "bad"))) say("");
+    show();
+  }
 }
+ready();

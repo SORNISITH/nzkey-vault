@@ -9,6 +9,14 @@
   <title>NzKey Vault</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
+  <link rel="modulepreload" href="app.js" />
+  <link rel="modulepreload" href="release.js" />
+  <link rel="modulepreload" href="usb.js" />
+  <link rel="modulepreload" href="vault.js" />
+  <link rel="modulepreload" href="ctap.js" />
+  <link rel="modulepreload" href="crypto.js" />
+  <link rel="modulepreload" href="cbor.js" />
+  <link rel="modulepreload" href="smartcard.js" />
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" class="defs">
@@ -25,14 +33,14 @@
     <circle cx="230" cy="45" r="8" fill="#fff"/>
   </symbol>
 </svg>
-<header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking...</a><p>Your data stays on this computer. No account, no cloud storage.</p><a id="sourceLink" href="#source"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
-<main>
+<header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking</a><p>Your data stays on this computer. No account, no cloud storage.</p><a id="sourceLink" href="#source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
+<noscript><p class="msg bad">This page needs JavaScript.</p></noscript>
+<main id="main" class="loading">
   <p class="msg bad" id="noUsb" hidden>This browser cannot talk to USB keys. Open this page in Chrome or Edge.</p>
-  <noscript><p class="msg bad">This page needs JavaScript.</p></noscript>
   <p class="msg" id="message" role="status" hidden></p>
 
   <section id="welcome">
-    <svg class="art" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
+    <svg class="art" width="220" height="76" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
     <h2>Connect your security key</h2>
     <p>View your passkeys, create an encrypted backup, or move them to a new key.</p>
     <button id="connect" class="primary">Connect key</button>
@@ -40,7 +48,7 @@
 
   <div id="app" hidden>
     <aside>
-      <svg class="art" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
+      <svg class="art" width="220" height="76" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
       <h2 id="keyName"></h2>
       <dl id="keyInfo"></dl>
       <button id="lock">Lock</button>
@@ -49,15 +57,15 @@
     <div id="content">
       <nav id="nav" aria-label="Sections">
         <button data-page="listPage">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16 16l2.5-2.5M18.5 18.5 21 16"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16 16l2.5-2.5M18.5 18.5 21 16"/></svg>
           <strong>Passkeys</strong><span>View the accounts on this key</span>
         </button>
         <button data-page="backupForm">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg>
           <strong>Back up</strong><span>Save an encrypted copy</span>
         </button>
         <button data-page="restoreForm">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M4 17v4h16v-4"/></svg>
           <strong>Restore</strong><span>Add passkeys from a backup</span>
         </button>
       </nav>
@@ -124,14 +132,14 @@
       <li><a href="smartcard.js" target="_blank" rel="noopener">smartcard.js</a><span>Detects the board type</span></li>
       <li><a href="style.css" target="_blank" rel="noopener">style.css</a><span>Colors and layout</span></li>
     </ul>
-    <a id="repo" class="button" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>View on GitHub</a>
+    <a id="repo" class="button" target="_blank" rel="noopener" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>View on GitHub</a>
     <p class="note"><strong>Privacy you can check:</strong> the first lines of the page tell the browser to block every connection (<code>connect-src 'none'</code>). Right-click the page and choose View page source to see it. License: <a href="LICENSE" target="_blank" rel="noopener">GNU AGPL v3</a>.</p>
   </section>
 </main>
 
 <dialog id="approve" aria-labelledby="approveTitle">
   <h2 id="approveTitle">Confirm with your key</h2>
-  <svg class="scene" viewBox="0 0 360 110" aria-hidden="true">
+  <svg class="scene" width="360" height="110" viewBox="0 0 360 110" aria-hidden="true">
     <g class="moving"><use href="#keyArt" x="36" y="10" width="260" height="90"/><circle class="press" cx="186" cy="55" r="22"/></g>
     <rect x="0" y="0" width="84" height="110" fill="url(#metal)" stroke="#8a9ba6"/>
   </svg>
