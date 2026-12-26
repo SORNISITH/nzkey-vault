@@ -1,6 +1,5 @@
 // Backup file and the vault commands of the key. No page code, so the tests can run it.
 import { base64ToBytes, bytesToBase64, concatBytes, randomBytes, sha256, toHex } from "./crypto.js";
-import { CTAP_PERM } from "./ctap.js";
 
 const FORMAT = "nzkey-vault-backup-v1";
 const AAD = new TextEncoder().encode(FORMAT);
@@ -55,14 +54,14 @@ export async function openFile(text, password) {
 
 // Gives the key a vault key for the time that fn runs. The owner must have held the button.
 async function withVault(key, pin, vaultKey, fn) {
-  const token = await key.getPinToken(pin, CTAP_PERM.ACFG);
-  const id = (await key.vaultCall(0x07, token, new Map([[1, await key.mseEncrypt(vaultKey)]]))).get(1);
+  const call = key.vaultSession(pin);
+  const id = (await call(0x07, new Map([[1, await key.mseEncrypt(vaultKey)]]))).get(1);
   try {
     if (toHex(id) !== toHex(await sha256(concatBytes(ID_DOMAIN, vaultKey)))) throw new Error("The key answered with another vault. Try again.");
-    return await fn(token);
+    return await fn(call);
   } finally {
     // If the key was unplugged this fails too, and the next backup or restore replaces the vault key.
-    await key.vaultCall(0x06, token).catch(() => {});
+    await call(0x06).catch(() => {});
   }
 }
 
@@ -73,13 +72,14 @@ export async function listPasskeys(key, pin) {
 
 export async function backUp(key, pin, password, passkeys) {
   const vaultKey = randomBytes(32);
-  const blobs = await withVault(key, pin, vaultKey, async (token) => {
+  const blobs = await withVault(key, pin, vaultKey, async (call) => {
     const out = [];
+    const start = Date.now();
     for (const p of passkeys) {
       try {
-        out.push((await key.vaultCall(0x04, token, new Map([[1, p.id]]))).get(1));
+        out.push((await call(0x04, new Map([[1, p.id]]))).get(1));
       } catch (err) {
-        throw new Error(`Could not save the passkey for ${p.site}, so no file was made: ${err.message}`);
+        throw new Error(`Could not save the passkey for ${p.site} (${out.length + 1} of ${passkeys.length}, after ${Math.round((Date.now() - start) / 1000)} seconds), so no file was made: ${err.message}`);
       }
     }
     return out;
@@ -95,10 +95,10 @@ export async function missingPasskeys(file, onKey) {
 }
 
 export async function restore(key, pin, vaultKey, blobs) {
-  await withVault(key, pin, vaultKey, async (token) => {
+  await withVault(key, pin, vaultKey, async (call) => {
     for (const [i, blob] of blobs.entries()) {
       try {
-        await key.vaultCall(0x05, token, new Map([[1, blob]]));
+        await call(0x05, new Map([[1, blob]]));
       } catch (err) {
         throw new Error(`Restored ${i} of ${blobs.length}, then the key refused one: ${err.message}. You can try again; passkeys already restored are skipped.`);
       }

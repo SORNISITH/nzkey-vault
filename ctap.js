@@ -291,6 +291,27 @@ export class NzPkeyHidClient {
     return { vaultId: toHex(m.get(1)), buttonHeld: m.get(2), uptimeMs: Number(m.get(3)), stored: m.get(4), ownerApproves: m.get(7) === true };
   }
 
+  // Vault commands for a longer job. The key drops a PIN token after 30 seconds, or when another
+  // program asks for one, so this takes a new token when needed.
+  vaultSession(pin) {
+    let token = null;
+    let since = 0;
+    const renew = async () => {
+      token = await this.getPinToken(pin, CTAP_PERM.ACFG);
+      since = Date.now();
+    };
+    return async (subCmd, params) => {
+      if (!token || Date.now() - since > 15000) await renew();
+      try {
+        return await this.vaultCall(subCmd, token, params);
+      } catch (err) {
+        if (err.ctapCode !== 0x33) throw err;
+        await renew();
+        return this.vaultCall(subCmd, token, params);
+      }
+    };
+  }
+
   // A vault command that needs the PIN. token comes from getPinToken.
   async vaultCall(subCmd, token, params = null) {
     const parts = [new Uint8Array(32).fill(0xff), new Uint8Array([0x0d, subCmd])];
