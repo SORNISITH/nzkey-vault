@@ -1,11 +1,12 @@
 // Talks to the key from the browser over WebUSB. Browsers block the normal FIDO (HID) connection
 // for websites, so this uses the key's own USB interface, which carries smartcard messages (CCID).
-import { concatBytes, toHex } from "./crypto.js";
-import { NzPkeyHidClient, formatCtapError } from "./ctap.js";
-import { parseSelect } from "./smartcard.js";
+import { concatBytes, toHex } from "./crypto.js?v=a297ec5601";
+import { NzPkeyHidClient, formatCtapError } from "./ctap.js?v=a297ec5601";
+import { parseSelect } from "./smartcard.js?v=a297ec5601";
 
 const FIDO_AID = [0xa0, 0x00, 0x00, 0x06, 0x47, 0x2f, 0x00, 0x01];
 const RESCUE_AID = [0xa0, 0x58, 0x3f, 0xc1, 0x9b, 0x7e, 0x4f, 0x21];
+const OATH_AID = [0xa0, 0x00, 0x00, 0x05, 0x27, 0x21, 0x01];
 const INS_CBOR = 0x10;
 const INS_VENDOR = 0x41;
 const HID_CBOR = 0x90;
@@ -30,6 +31,7 @@ export class UsbKey extends NzPkeyHidClient {
   constructor(device) {
     super(device);
     this.seq = 0;
+    this.app = FIDO_AID; // the app on the key that gets the next command
   }
 
   async open() {
@@ -85,6 +87,7 @@ export class UsbKey extends NzPkeyHidClient {
   }
 
   async select(aid) {
+    this.app = aid;
     const { data, sw1, sw2 } = await this.apdu(0, 0xa4, 4, new Uint8Array(aid));
     if (sw1 !== 0x90) throw new Error(`This USB device did not answer like an nzPkey key (${toHex([sw1, sw2])}).`);
     return data;
@@ -93,9 +96,18 @@ export class UsbKey extends NzPkeyHidClient {
   async callRaw(cmd, payload) {
     const ins = { [HID_CBOR]: INS_CBOR, [HID_VENDOR]: INS_VENDOR }[cmd];
     if (!ins) throw new Error("This command is not available over WebUSB.");
+    if (this.app !== FIDO_AID) await this.select(FIDO_AID);
     const { data, sw1, sw2 } = await this.apdu(0x80, ins, 0, payload);
     if (sw1 === 0x90) return { cmd, data };
     if (sw1 === 0x64) return { cmd, data: new Uint8Array([sw2]) }; // a CTAP error code
     throw new Error(`The key answered with an error (${toHex([sw1, sw2])}, ${formatCtapError(sw2)}).`);
+  }
+
+  // For oath.js. It reads long lists itself, so an answer of 61xx is passed on.
+  async oathCall(command) {
+    if (this.app !== OATH_AID) await this.select(OATH_AID);
+    const data = command.slice(5);
+    const answer = await this.exchange(concatBytes(command.slice(0, 4), new Uint8Array([0, data.length >> 8, data.length]), data, new Uint8Array(data.length ? 2 : 0)));
+    return { sw: toHex(answer.slice(-2)), data: answer.slice(0, -2) };
   }
 }

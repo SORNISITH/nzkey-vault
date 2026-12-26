@@ -8,15 +8,17 @@
   <meta name="referrer" content="no-referrer" />
   <title>NzKey Vault</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="style.css" />
-  <link rel="modulepreload" href="app.js" />
-  <link rel="modulepreload" href="release.js" />
-  <link rel="modulepreload" href="usb.js" />
-  <link rel="modulepreload" href="vault.js" />
-  <link rel="modulepreload" href="ctap.js" />
-  <link rel="modulepreload" href="crypto.js" />
-  <link rel="modulepreload" href="cbor.js" />
-  <link rel="modulepreload" href="smartcard.js" />
+  <link rel="stylesheet" href="style.css?v=a297ec5601" />
+  <link rel="modulepreload" href="app.js?v=a297ec5601" />
+  <link rel="modulepreload" href="release.js?v=a297ec5601" />
+  <link rel="modulepreload" href="site.js?v=a297ec5601" />
+  <link rel="modulepreload" href="usb.js?v=a297ec5601" />
+  <link rel="modulepreload" href="vault.js?v=a297ec5601" />
+  <link rel="modulepreload" href="ctap.js?v=a297ec5601" />
+  <link rel="modulepreload" href="oath.js?v=a297ec5601" />
+  <link rel="modulepreload" href="crypto.js?v=a297ec5601" />
+  <link rel="modulepreload" href="cbor.js?v=a297ec5601" />
+  <link rel="modulepreload" href="smartcard.js?v=a297ec5601" />
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" class="defs">
@@ -33,7 +35,7 @@
     <circle cx="230" cy="45" r="8" fill="#fff"/>
   </symbol>
 </svg>
-<header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking</a><p>Your data stays on this computer. No account, no cloud storage.</p><a id="sourceLink" href="#source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
+<header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking</a><a id="other" class="button" href="https://sornisith.github.io/nzkey-flash/"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>NzKey Flash</a><p>Your data stays on this computer.</p><a id="sourceLink" href="#source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
 <noscript><p class="msg bad">This page needs JavaScript.</p></noscript>
 <main id="main" class="loading">
   <p class="msg bad" id="noUsb" hidden>This browser cannot talk to USB keys. Open this page in Chrome or Edge.</p>
@@ -42,7 +44,7 @@
   <section id="welcome">
     <svg class="art" width="220" height="76" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
     <h2>Connect your security key</h2>
-    <p>View your passkeys, create an encrypted backup, or move them to a new key.</p>
+    <p>View your passkeys and 2-step codes, create an encrypted backup, or move your passkeys to a new key.</p>
     <button id="connect" class="primary">Connect key</button>
   </section>
 
@@ -59,6 +61,10 @@
         <button data-page="listPage">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.2 11.2 20 20M16 16l2.5-2.5M18.5 18.5 21 16"/></svg>
           <strong>Passkeys</strong><span>View the accounts on this key</span>
+        </button>
+        <button data-page="codesPage">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+          <strong>2-step codes</strong><span>View your sign-in codes</span>
         </button>
         <button data-page="backupForm">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v4h16v-4"/></svg>
@@ -88,8 +94,24 @@
       <section id="listPage">
         <h2>Your passkeys</h2>
         <p id="count"></p>
-        <ul id="list"></ul>
+        <ul id="list" class="cards"></ul>
         <p id="listEmpty">No passkeys on this key. Create one on a website, or restore a backup.</p>
+      </section>
+
+      <section id="codesPage">
+        <h2>Your 2-step codes</h2>
+        <p id="codesCount">Reading the codes...</p>
+        <ul id="codes" class="cards"></ul>
+        <form id="codeForm">
+          <h3>Add an account</h3>
+          <p>On the website, turn on two-step login with an authenticator app. Choose to enter the key by hand, and copy it here.</p>
+          <label>Setup key<input id="codeSecret" type="password" autocomplete="off" spellcheck="false" /></label>
+          <label>Website<input id="codeSite" autocomplete="off" maxlength="60" /></label>
+          <label>User name<input id="codeUser" autocomplete="off" maxlength="60" /></label>
+          <button class="primary">Add account</button>
+        </form>
+        <p class="note"><strong>Not in the backup:</strong> save the recovery codes of each website, or add the same setup key to a second key.</p>
+        <p class="note"><strong>No PIN needed for codes:</strong> anyone who has this key can read them. They still need your password for the website.</p>
       </section>
 
       <form id="backupForm">
@@ -99,7 +121,7 @@
         <label>Confirm password<input id="filePass2" type="password" autocomplete="off" /></label>
         <button class="primary">Create backup</button>
         <p class="note"><strong>Keep this password safe.</strong> It cannot be recovered. Anyone with the file and the password can use your passkeys.</p>
-        <p class="note"><strong>Not included:</strong> your PIN, 6-digit codes, and security-key logins that are not in the list. Data that a website encrypted with a passkey may not open with the new key.</p>
+        <p class="note"><strong>Not included:</strong> your PIN, 2-step codes, and security-key logins that are not in the list. Data that a website encrypted with a passkey may not open with the new key.</p>
       </form>
 
       <form id="restoreForm">
@@ -123,10 +145,12 @@
     <h2>Source code of this website</h2>
     <p>This is the complete code that runs on this page. It is not compressed or hidden, so anyone can read and check it. The firmware of the key is not part of it.</p>
     <ul id="files">
-      <li><a href="app.js" target="_blank" rel="noopener">app.js</a><span>The page: buttons, messages and the check of this website</span></li>
+      <li><a href="app.js" target="_blank" rel="noopener">app.js</a><span>The page: buttons and messages</span></li>
+      <li><a href="site.js" target="_blank" rel="noopener">site.js</a><span>The official tag and the check of this website</span></li>
       <li><a href="vault.js" target="_blank" rel="noopener">vault.js</a><span>Backup, restore and the encryption of the backup file</span></li>
       <li><a href="usb.js" target="_blank" rel="noopener">usb.js</a><span>The USB connection to your key</span></li>
       <li><a href="ctap.js" target="_blank" rel="noopener">ctap.js</a><span>The commands sent to your key, and the PIN</span></li>
+      <li><a href="oath.js" target="_blank" rel="noopener">oath.js</a><span>Reads and adds the 2-step codes</span></li>
       <li><a href="crypto.js" target="_blank" rel="noopener">crypto.js</a><span>Encryption helpers</span></li>
       <li><a href="cbor.js" target="_blank" rel="noopener">cbor.js</a><span>Reads and writes the data format of the key</span></li>
       <li><a href="smartcard.js" target="_blank" rel="noopener">smartcard.js</a><span>Detects the board type</span></li>
@@ -147,6 +171,6 @@
   <p class="note">Continue only if you opened NzKey Vault yourself to create or restore a backup.</p>
   <button id="cancel">Cancel</button>
 </dialog>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=a297ec5601"></script>
 </body>
 </html>

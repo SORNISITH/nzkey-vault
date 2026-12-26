@@ -1,7 +1,7 @@
-import signed from "./release.js";
-import { base64ToBytes, sha256, toHex } from "./crypto.js";
-import { USB_FILTERS, UsbKey } from "./usb.js";
-import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js";
+import { accountName, addAccount, calculate, parseOtpauth, readAccounts, timeStep } from "./oath.js?v=a297ec5601";
+import { checkSite, fillInfo } from "./site.js?v=a297ec5601";
+import { USB_FILTERS, UsbKey } from "./usb.js?v=a297ec5601";
+import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js?v=a297ec5601";
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -14,6 +14,10 @@ let opening = null;
 let busy = false;
 let unlocked = false;
 let page = "listPage";
+let codes = null; // the 2-step accounts, null when not read yet
+let codeRows = [];
+let reading = null; // the codes are being read in the background
+let retryAt = 0;
 let cancelled = false;
 
 function say(text, kind = "") {
@@ -46,6 +50,7 @@ async function run(text, fn) {
   document.querySelectorAll("main button").forEach((b) => { b.disabled = true; });
   say(text);
   try {
+    await reading;
     say(await fn() || "", "ok");
   } catch (err) {
     say(await explain(err), "bad");
@@ -62,58 +67,14 @@ function on(form, text, fn) {
   });
 }
 
-function fillInfo(id, rows) {
-  $(id).replaceChildren(...rows.map(([name, value]) => {
-    const row = document.createElement("div");
-    row.appendChild(document.createElement("dt")).textContent = name;
-    row.appendChild(document.createElement("dd")).textContent = value;
-    return row;
-  }));
-}
-
-// Is this the signed website at its own address? It stops plain copies on another address. A fake with
-// changed code can skip this check: only the address bar, or "make verify-vault", can show that.
-async function checkSite() {
-  const here = new URL(".", location.href).href;
-  const mark = (state, badge, title, text) => {
-    $("badge").className = $("about").className = state;
-    $("badge").textContent = badge;
-    $("siteTitle").textContent = title;
-    $("siteText").textContent = text;
-    return state !== "bad";
-  };
-  if (!signed) {
-    $("siteNote").hidden = true;
-    return mark("test", "Warning: This is a copy site", "Warning: This is a copy site", "This copy is not signed, so it is not the official website. Use it for testing only, and do not connect a key that you use.");
-  }
-  let release = null;
-  try {
-    const key = await crypto.subtle.importKey("spki", base64ToBytes(signed.key), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
-    if (await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, base64ToBytes(signed.signature), new TextEncoder().encode(signed.release))) release = JSON.parse(signed.release);
-  } catch { /* release stays null */ }
-  if (!release) return mark("bad", "Not verified", "This website could not be verified", "Its signature is not valid. Do not connect your key.");
-  fillInfo("siteInfo", [
-    ["Official address", release.url],
-    ...(release.url === here ? [] : [["This address", here]]),
-    ["Released", release.date],
-    ["Signing key (SHA-256)", toHex(await sha256(base64ToBytes(signed.key))).match(/.{8}/g).join(" ")],
-  ]);
-  if (release.url !== here) return mark("bad", "Not the official website", "This is not the official website", `Do not connect your key. Close this page and open ${release.url}`);
-  for (const line of document.querySelectorAll(".site")) {
-    const link = document.createElement("a");
-    link.href = link.textContent = release.url;
-    line.replaceChildren("Official website: ", link, document.createElement("br"), "Before you enter your PIN, check that the address bar shows exactly this address.");
-  }
-  if (release.source) {
-    $("repo").href = release.source;
-    $("repo").hidden = false;
-  }
-  return mark("ok", "Official website", "Official NzKey Vault website", "The release signature is valid and was made for this address.");
-}
-
 function forget() {
   for (const input of document.querySelectorAll("input")) input.value = "";
   $("list").replaceChildren();
+  $("codes").replaceChildren();
+  $("codesCount").textContent = "Reading the codes...";
+  codes = null;
+  codeRows = [];
+  retryAt = 0;
   unlocked = false;
   page = "listPage";
 }
@@ -176,16 +137,88 @@ function checkFirmware() {
   if (!info.ownerApproves) throw new Error("The firmware on this key is too old for this. Flash the newest nzPkey firmware first; your passkeys stay on the key.");
 }
 
+function card(site, user) {
+  const row = document.createElement("li");
+  for (const [tag, text] of [["i", site.replace(/^www\./, "").charAt(0).toUpperCase()], ["strong", site], ["span", user || "No user name"]]) {
+    row.appendChild(document.createElement(tag)).textContent = text;
+  }
+  row.firstChild.ariaHidden = "true";
+  return row;
+}
+
+function codeCard(a) {
+  const row = card(a.issuer || a.account, a.issuer ? a.account : "");
+  const line = row.appendChild(document.createElement("div"));
+  const code = line.appendChild(document.createElement("b"));
+  const left = line.appendChild(document.createElement("small"));
+  let ask = null;
+  const add = (text, wait, fn) => {
+    const button = line.appendChild(document.createElement("button"));
+    button.textContent = text;
+    button.addEventListener("click", () => run(wait, fn));
+    return button;
+  };
+  // Codes that need the button on the key, or that change with every use, are only read on request.
+  if (a.touch || a.type === "hotp") {
+    ask = add("Show code", a.touch ? "Press the button on your key..." : "Reading the code...", async () => {
+      const now = Date.now();
+      a.code = await calculate(key, a.name, a.period || 30, now);
+      a.step = a.type === "totp" ? timeStep(now, a.period) : null;
+      showCodes();
+    });
+  }
+  const copy = add("Copy", "", async () => {
+    await navigator.clipboard.writeText(a.code).catch(() => { throw new Error("The browser did not allow copying. Select the code and copy it yourself."); });
+    return `Copied the code for ${a.issuer || a.account}.`;
+  });
+  codeRows.push({ a, code, left, copy, ask });
+  return row;
+}
+
+async function readCodes() {
+  const from = key;
+  const found = await readAccounts(from);
+  if (key !== from || !unlocked) return;
+  if (codes?.length === found.length && found.every((a, i) => a.name === codes[i].name && a.type === codes[i].type && a.touch === codes[i].touch)) {
+    found.forEach((a, i) => { if (a.code) Object.assign(codes[i], { code: a.code, step: a.step }); });
+  } else {
+    codes = found;
+    codeRows = [];
+    $("codes").replaceChildren(...found.map(codeCard));
+  }
+  $("codesCount").textContent = found.length ? `${found.length} account${found.length === 1 ? "" : "s"}` : "No 2-step accounts on this key. Add one below.";
+  showCodes();
+}
+
+// Shows the codes and the time left. An old code never stays on the page.
+function showCodes() {
+  const now = Date.now();
+  for (const { a, code, left, copy, ask } of codeRows) {
+    if (a.type === "totp" && a.step !== timeStep(now, a.period)) a.code = null;
+    const half = a.code?.length === 8 ? 4 : 3;
+    code.textContent = a.code ? `${a.code.slice(0, half)} ${a.code.slice(half)}` : "••• •••";
+    left.textContent = a.code && a.type === "totp" ? `${a.period - (Math.floor(now / 1000) % a.period)} s` : "";
+    copy.hidden = !a.code;
+    if (ask) ask.hidden = Boolean(a.code) && a.type === "totp"; // a counter code can be used only once
+  }
+}
+
+// Every second: count down, and read new codes when the old ones end. Never during another action.
+function tick() {
+  if (!key || !unlocked || page !== "codesPage" || document.hidden) return;
+  showCodes();
+  const old = !codes || codes.some((a) => a.type === "totp" && !a.touch && !a.code);
+  if (!old || busy || reading || Date.now() < retryAt) return;
+  reading = readCodes().catch((err) => {
+    retryAt = Date.now() + 15000;
+    if (key) $("codesCount").textContent = err.message;
+  }).finally(() => { reading = null; });
+}
+setInterval(tick, 1000);
+
 async function refreshList(value) {
   const found = await listPasskeys(key, value);
-  $("list").replaceChildren(...found.passkeys.map((p) => {
-    const row = document.createElement("li");
-    for (const [tag, text] of [["i", p.site.replace(/^www\./, "").charAt(0).toUpperCase()], ["strong", p.site], ["span", p.user || "No user name"]]) {
-      row.appendChild(document.createElement(tag)).textContent = text;
-    }
-    row.firstChild.ariaHidden = "true";
-    return row;
-  }));
+  $("list").replaceChildren(...found.passkeys.map((p) => card(p.site, p.user)));
   $("count").textContent = `${plural(found.passkeys.length)}, space for ${found.remaining} more`;
   $("listEmpty").hidden = found.passkeys.length > 0;
   unlocked = true;
@@ -268,6 +301,19 @@ on("newPinForm", "Setting the PIN...", async () => {
   return "PIN created.";
 });
 
+on("codeForm", "Saving the account...", async () => {
+  const text = $("codeSecret").value.trim();
+  const entry = /^otpauth:/i.test(text) ? parseOtpauth(text) : { type: "totp", issuer: "", account: "", secret: text, algorithm: "SHA1", digits: 6, period: 30 };
+  entry.issuer = $("codeSite").value.trim() || entry.issuer;
+  entry.account = $("codeUser").value.trim() || entry.account;
+  await readCodes();
+  if (codes.some((a) => a.name === accountName(entry))) throw new Error("This account is already on the key. Use another user name.");
+  await addAccount(key, entry);
+  $("codeForm").reset();
+  await readCodes();
+  return `Added ${entry.issuer || entry.account}. Enter the code on the website to finish.`;
+});
+
 on("backupForm", "Reading the key...", async () => {
   checkFirmware();
   const value = pin();
@@ -302,11 +348,12 @@ on("restoreForm", "Checking the file...", async () => {
 });
 
 $("nav").addEventListener("click", (e) => {
-  const card = e.target.closest("button");
-  if (!card) return;
-  page = card.dataset.page;
+  const chosen = e.target.closest("button");
+  if (!chosen) return;
+  page = chosen.dataset.page;
   say("");
   show();
+  tick();
 });
 
 $("lock").addEventListener("click", () => {
@@ -323,7 +370,7 @@ $("approve").addEventListener("cancel", (e) => {
 
 const ready = () => { $("main").className = ""; }; // before this the page is hidden, so nothing jumps while it loads
 
-if (!await checkSite()) {
+if (!await checkSite("NzKey Vault")) {
   $("welcome").hidden = $("source").hidden = $("sourceLink").hidden = true;
   $("connect").disabled = true;
 } else if (!navigator.usb) {

@@ -7,10 +7,13 @@
 NzKey Vault is a website for owners of an nzPkey security key. It lets you:
 
 - **View** the passkeys on your key
+- **See** the 2-step sign-in codes on your key, and add new ones
 - **Back up** your passkeys to one encrypted file on your computer
 - **Restore** them to a new key
 
 There is no account, no server and no cloud storage. The page runs in your browser and talks to the key over USB.
+
+To update the firmware of your key, use **[NzKey Flash](https://sornisith.github.io/nzkey-flash/)**.
 
 ![The list of passkeys on a key](images/passkeys.png)
 
@@ -52,7 +55,7 @@ https://sornisith.github.io/nzkey-vault/
 You need Chrome or Edge on a computer, and an nzPkey key. Firefox and Safari cannot connect to USB keys. Backup and restore need key firmware built after 26 December 2026. If yours is older, the page tells you.
 
 1. Open the official website, plug in your key and select **Connect key**.
-2. Enter your PIN to see your passkeys.
+2. Enter your PIN to see your passkeys. Select **2-step codes** to see your sign-in codes.
 3. Select **Back up**, or connect a new key and select **Restore**.
 4. When the page asks, unplug the key, plug it in again and hold its button for 10 seconds.
 
@@ -60,7 +63,7 @@ Only do step 4 if you started the backup or restore yourself.
 
 **Keep your backup password safe.** Nobody can recover it, and anyone with the file and the password can use your passkeys.
 
-**Not in the backup:** your PIN, 6-digit codes, and security-key logins that are not in the list.
+**Not in the backup:** your PIN, 2-step codes, and security-key logins that are not in the list.
 
 ## Check it yourself
 
