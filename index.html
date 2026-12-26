@@ -8,17 +8,17 @@
   <meta name="referrer" content="no-referrer" />
   <title>NzKey Vault</title>
   <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="style.css?v=a297ec5601" />
-  <link rel="modulepreload" href="app.js?v=a297ec5601" />
-  <link rel="modulepreload" href="release.js?v=a297ec5601" />
-  <link rel="modulepreload" href="site.js?v=a297ec5601" />
-  <link rel="modulepreload" href="usb.js?v=a297ec5601" />
-  <link rel="modulepreload" href="vault.js?v=a297ec5601" />
-  <link rel="modulepreload" href="ctap.js?v=a297ec5601" />
-  <link rel="modulepreload" href="oath.js?v=a297ec5601" />
-  <link rel="modulepreload" href="crypto.js?v=a297ec5601" />
-  <link rel="modulepreload" href="cbor.js?v=a297ec5601" />
-  <link rel="modulepreload" href="smartcard.js?v=a297ec5601" />
+  <link rel="stylesheet" href="style.css?v=9ce23988e7" />
+  <link rel="modulepreload" href="app.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="release.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="site.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="usb.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="vault.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="ctap.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="oath.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="crypto.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="cbor.js?v=9ce23988e7" />
+  <link rel="modulepreload" href="smartcard.js?v=9ce23988e7" />
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" focusable="false" class="defs">
@@ -37,15 +37,14 @@
 </svg>
 <header><h1>NzKey Vault</h1><a id="badge" href="#about">Checking</a><a id="other" class="button" href="https://sornisith.github.io/nzkey-flash/"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 8-12h-6z"/></svg>NzKey Flash</a><p>Your data stays on this computer.</p><a id="sourceLink" href="#source"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-11.2 6.2"/></svg>Source code</a></header>
 <noscript><p class="msg bad">This page needs JavaScript.</p></noscript>
-<main id="main" class="loading">
-  <p class="msg bad" id="noUsb" hidden>This browser cannot talk to USB keys. Open this page in Chrome or Edge.</p>
+<main id="main">
   <p class="msg" id="message" role="status" hidden></p>
 
   <section id="welcome">
     <svg class="art" width="220" height="76" viewBox="0 0 260 90" aria-hidden="true"><use href="#keyArt"/></svg>
     <h2>Connect your security key</h2>
     <p>View your passkeys and 2-step codes, create an encrypted backup, or move your passkeys to a new key.</p>
-    <button id="connect" class="primary">Connect key</button>
+    <button id="connect" class="primary" disabled>Connect key</button>
   </section>
 
   <div id="app" hidden>
@@ -135,8 +134,8 @@
     </div>
   </div>
   <section id="about">
-    <h2 id="siteTitle"></h2>
-    <p id="siteText"></p>
+    <h2 id="siteTitle">Checking this website...</h2>
+    <p id="siteText">The page compares its signature and its address. This takes a moment.</p>
     <dl id="siteInfo"></dl>
     <p class="note" id="siteNote"><strong>Always check the address bar.</strong> A fake website can copy this page and this text, but not the address.</p>
   </section>
@@ -171,6 +170,6 @@
   <p class="note">Continue only if you opened NzKey Vault yourself to create or restore a backup.</p>
   <button id="cancel">Cancel</button>
 </dialog>
-<script type="module" src="app.js?v=a297ec5601"></script>
+<script type="module" src="app.js?v=9ce23988e7"></script>
 </body>
 </html>

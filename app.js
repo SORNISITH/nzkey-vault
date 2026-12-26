@@ -1,7 +1,7 @@
-import { accountName, addAccount, calculate, parseOtpauth, readAccounts, timeStep } from "./oath.js?v=a297ec5601";
-import { checkSite, fillInfo } from "./site.js?v=a297ec5601";
-import { USB_FILTERS, UsbKey } from "./usb.js?v=a297ec5601";
-import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js?v=a297ec5601";
+import { accountName, addAccount, calculate, parseOtpauth, readAccounts, timeStep } from "./oath.js?v=9ce23988e7";
+import { checkSite, fillInfo } from "./site.js?v=9ce23988e7";
+import { USB_FILTERS, UsbKey } from "./usb.js?v=9ce23988e7";
+import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js?v=9ce23988e7";
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -368,14 +368,11 @@ $("approve").addEventListener("cancel", (e) => {
   if (!$("cancel").disabled) cancelled = true;
 });
 
-const ready = () => { $("main").className = ""; }; // before this the page is hidden, so nothing jumps while it loads
 
 if (!await checkSite("NzKey Vault")) {
   $("welcome").hidden = $("source").hidden = $("sourceLink").hidden = true;
-  $("connect").disabled = true;
 } else if (!navigator.usb) {
-  $("noUsb").hidden = false;
-  $("connect").disabled = true;
+  say("This browser cannot talk to USB keys. Open this page in Chrome or Edge.", "bad");
 } else {
   // Only sent for keys the user already chose here.
   const found = (device) => openKey(device).catch((err) => say(err.message, "bad"));
@@ -389,11 +386,9 @@ if (!await checkSite("NzKey Vault")) {
   });
   const [known] = await navigator.usb.getDevices();
   if (known) {
-    $("welcome").hidden = true;
     say("Connecting to your key...");
-    ready();
     if (await openKey(known).then(() => true, (err) => say(err.message, "bad"))) say("");
     show();
   }
+  $("connect").disabled = false; // off until the website is checked
 }
-ready();

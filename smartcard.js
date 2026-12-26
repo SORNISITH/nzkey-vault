@@ -1,4 +1,4 @@
-import { concatBytes, fromHex, toHex } from "./crypto.js?v=a297ec5601";
+import { concatBytes, fromHex, toHex } from "./crypto.js?v=9ce23988e7";
 
 const RESCUE_AID_HEX = "a0583fc19b7e4f21";
 const SELECT_RESCUE_APDU = `00a4040008${RESCUE_AID_HEX}00`;

@@ -110,10 +110,16 @@ header p{order:2;font-size:14px;margin-left:auto;text-align:right}h1,#badge,#sou
 #badge.test::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' stroke='%23fff' stroke-width='2' stroke-linejoin='round' d='M12 3l10 18H2z'/%3E%3Cpath fill='none' stroke='%238a5300' stroke-width='2.4' stroke-linecap='round' d='M12 9.500v5M12 18v.1'/%3E%3C/svg%3E")}
 #badge.bad::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23fff'/%3E%3Cpath fill='none' stroke='%23b3261e' stroke-width='2.8' stroke-linecap='round' d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E")}
 #about.ok h2::before{content:"";background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2311734b' d='M12.00 2.40A3.32 3.32 0 0 1 17.64 4.23A3.32 3.32 0 0 1 21.13 9.03A3.32 3.32 0 0 1 21.13 14.97A3.32 3.32 0 0 1 17.64 19.77A3.32 3.32 0 0 1 12.00 21.60A3.32 3.32 0 0 1 6.36 19.77A3.32 3.32 0 0 1 2.87 14.97A3.32 3.32 0 0 1 2.87 9.03A3.32 3.32 0 0 1 6.36 4.23A3.32 3.32 0 0 1 12.00 2.40z'/%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='M7.8 12.4l2.9 2.9 5.6-6'/%3E%3C/svg%3E")}
-/* Shown by app.js. If that fails, the page appears by itself. */
-.loading{visibility:hidden;animation:show 0s 6s forwards}
-@keyframes show{to{visibility:visible}}
 .cards div{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:6px}
 .cards b{font:600 24px/1.2 ui-monospace,"DejaVu Sans Mono",Consolas,monospace;color:var(--accent)}.cards small{color:var(--muted);margin-right:auto;min-width:32px}
 .cards button{padding:5px 12px}.cards b,.cards button{white-space:nowrap}.cards li{align-content:start}
 h3{font-size:18px;margin:0}#codeForm{margin:14px 0;padding-top:14px;border-top:1px solid var(--line)}#codesPage .note+.note{margin-top:5px}#codeForm p{color:var(--muted)}
+/* Nothing on the page moves: messages lie on top of it, and parts that are filled in later keep their space. */
+html{scrollbar-gutter:stable}
+body{padding-bottom:76px}
+#status,main>.msg,noscript .msg{position:fixed;z-index:1;left:0;right:0;bottom:12px;width:min(1012px,calc(100% - 28px));margin:0 auto;border:1px solid currentColor;border-left-width:5px}
+#badge{min-width:172px;min-height:29px;justify-content:center}
+#about #siteInfo{display:flex;align-content:start;min-height:44px}
+#repo[hidden]{display:inline-flex!important;visibility:hidden}
+.cards div{min-height:36px}
+@media(max-width:760px){#about #siteInfo{min-height:133px}}
