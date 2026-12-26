@@ -104,3 +104,4 @@ header p{order:2;font-size:14px;margin-left:auto;text-align:right}h1,#badge,#sou
 #about dl{display:flex;flex-wrap:wrap;gap:2px 20px}#about dl:empty{display:none}
 #about dl div{justify-content:start}#about dd{text-align:left;font-weight:600}
 @media(max-width:760px){header p{margin:0;order:4;text-align:left}#about,#source{padding:9px}}
+#badge::before{margin-right:6px}#badge.ok::before{content:"✓"}#badge.test::before{content:"⚠"}#badge.bad::before{content:"✕"}
