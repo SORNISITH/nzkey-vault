@@ -1,8 +1,8 @@
 // Talks to the key from the browser over WebUSB. Browsers block the normal FIDO (HID) connection
 // for websites, so this uses the key's own USB interface, which carries smartcard messages (CCID).
-import { concatBytes, toHex } from "./crypto.js?v=9ce23988e7";
-import { NzPkeyHidClient, formatCtapError } from "./ctap.js?v=9ce23988e7";
-import { parseSelect } from "./smartcard.js?v=9ce23988e7";
+import { concatBytes, toHex } from "./crypto.js?v=5458447ec0";
+import { NzPkeyHidClient, formatCtapError } from "./ctap.js?v=5458447ec0";
+import { parseSelect } from "./smartcard.js?v=5458447ec0";
 
 const FIDO_AID = [0xa0, 0x00, 0x00, 0x06, 0x47, 0x2f, 0x00, 0x01];
 const RESCUE_AID = [0xa0, 0x58, 0x3f, 0xc1, 0x9b, 0x7e, 0x4f, 0x21];

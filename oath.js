@@ -1,5 +1,5 @@
 // Authenticator codes (TOTP and HOTP) stored on the key by its OATH app.
-import { concatBytes } from "./crypto.js?v=9ce23988e7";
+import { concatBytes } from "./crypto.js?v=5458447ec0";
 
 const TAG = { NAME: 0x71, KEY: 0x73, CHALLENGE: 0x74, CODE: 0x76, HOTP: 0x77, PROPERTY: 0x78, COUNTER: 0x7a, TOUCH: 0x7c };
 const TYPE = { totp: 0x20, hotp: 0x10 };

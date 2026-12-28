@@ -1,4 +1,4 @@
-import { cborDecode, cborEncode } from "./cbor.js?v=9ce23988e7";
+import { cborDecode, cborEncode } from "./cbor.js?v=5458447ec0";
 import {
   aes256CbcDecrypt,
   aes256CbcEncrypt,
@@ -13,7 +13,7 @@ import {
   randomBytes,
   sha256,
   toHex,
-} from "./crypto.js?v=9ce23988e7";
+} from "./crypto.js?v=5458447ec0";
 
 const CTAPHID_PING = 0x81;
 const CTAPHID_INIT = 0x86;

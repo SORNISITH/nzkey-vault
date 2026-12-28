@@ -1,7 +1,7 @@
-import { accountName, addAccount, calculate, parseOtpauth, readAccounts, timeStep } from "./oath.js?v=9ce23988e7";
-import { checkSite, fillInfo } from "./site.js?v=9ce23988e7";
-import { USB_FILTERS, UsbKey } from "./usb.js?v=9ce23988e7";
-import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js?v=9ce23988e7";
+import { accountName, addAccount, calculate, parseOtpauth, readAccounts, timeStep } from "./oath.js?v=5458447ec0";
+import { checkSite, fillInfo } from "./site.js?v=5458447ec0";
+import { USB_FILTERS, UsbKey } from "./usb.js?v=5458447ec0";
+import { MIN_PASSWORD, backUp, listPasskeys, missingPasskeys, openFile, restore } from "./vault.js?v=5458447ec0";
 
 const $ = (id) => document.getElementById(id);
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

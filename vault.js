@@ -1,5 +1,5 @@
 // Backup file and the vault commands of the key. No page code, so the tests can run it.
-import { base64ToBytes, bytesToBase64, concatBytes, randomBytes, sha256, toHex } from "./crypto.js?v=9ce23988e7";
+import { base64ToBytes, bytesToBase64, concatBytes, randomBytes, sha256, toHex } from "./crypto.js?v=5458447ec0";
 
 const FORMAT = "nzkey-vault-backup-v1";
 const AAD = new TextEncoder().encode(FORMAT);
